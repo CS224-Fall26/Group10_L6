@@ -1,73 +1,71 @@
-
 #ifndef DISPATCH_CENTER_HPP
 #define DISPATCH_CENTER_HPP
 
 #include <string>
+
 using namespace std;
 
-// Forward declaration of our two parent classes
-// We will use their pointers in DispatchCenter
+// Forward declarations
 class Emergency;
 class RescueUnit;
 
-
-// This class will manage all emergencies and rescue units
-class DispatchCenter {
-
+class DispatchCenter
+{
 private:
 
-    // Array to store pointers of emergencies
+    // Arrays to store emergencies and rescue units
     Emergency* incidents[30];
-
-    // Array to store pointers of rescue units
     RescueUnit* units[15];
 
-    // To count how many emergencies and units we have
     int incidentCount;
     int unitCount;
 
-
 public:
 
-    // Constructor
+    // Constructor and destructor
     DispatchCenter();
-
-    // Destructor to delete the objects stored in arrays
     ~DispatchCenter();
 
-    // We dont want to copy our DispatchCenter
-    // Because it owns dynamically created objects
+    // Prevent copying because center owns dynamic objects
     DispatchCenter(const DispatchCenter&) = delete;
     DispatchCenter& operator=(const DispatchCenter&) = delete;
 
-
-    // Function to report a fire emergency
+    // Report emergencies
     bool reportFire(int id, const string& location,
                     int severity, int peopleTrapped);
 
-    // Function to report a flood emergency
     bool reportFlood(int id, const string& location,
                      int severity, int waterLevelCm);
 
+    // Medical reporting
+    bool reportMedical(int id, const string& location,
+                       int severity, int injured, int critical);
 
-    // Function to register a new rescue unit
+    // Register rescue unit
     bool registerUnit(RescueUnit* unit);
 
-
-    // These functions are used to search emergencies
-    // One searches using ID and other using location
+    // Searching by ID and location
     Emergency* findIncident(int id) const;
+
     Emergency* findIncident(const string& location) const;
 
-
-    // Function for manually assigning a rescue unit
+    // Manual dispatch
     bool dispatch(int incidentId, int unitId);
 
+    // Update severity
+    bool changeSeverity(int id, int severity);
 
-    // Functions to display our records
+    // Display records
     void viewEmergencies() const;
     void viewUnits() const;
 
+    // Fakhar: filter emergencies
+    void filterBySeverity(int level) const;
+
+    // Qusai: resolve and automatically dispatch
+    bool resolve(int id);
+
+    bool autoDispatch();
 };
 
 #endif
