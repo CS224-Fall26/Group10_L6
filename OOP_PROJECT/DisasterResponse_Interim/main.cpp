@@ -344,19 +344,14 @@ int main()
 
 
 
-        // OPTION 8: Automatic Priority Dispatch
+        // OPTION 8: Automatic Priority Dispatch  // tHUIS IS NOT READY YES
 
         else if (choice == 8)
         {
             // Automatically select emergency and rescue unit
-            if (center.autoDispatch())
-            {
-                cout << "Automatic dispatch successful." << endl;
-            }
-            else
-            {
-                cout << "No pending emergency with a compatible free unit." << endl;
-            }
+            //
+
+            cout << "This is not ready and is a workked on";
         }
 
 
