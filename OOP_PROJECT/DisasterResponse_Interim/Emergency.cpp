@@ -1,29 +1,26 @@
-
 #include "Emergency.hpp"
 
 using namespace std;
 
-
-// This is the constructor of our Emergency class
-Emergency::Emergency(int id, const string& location, int severity) //yaha pe const islie likh rhe h kein ,woh change ksrsktha h aur hm by reference pass krhe
+// Constructor
+Emergency::Emergency(int id, const string& location, int severity)
 {
     this->id = id;
     this->location = location;
     this->severity = severity;
 
-    status = "PENDING";  // Initially no rescue unit is assigned
-    assignedUnitId = -1;  // -1 means no unit is assigned yet
+    status = "PENDING";
+
+    // No unit is assigned initially
+    assignedUnitId = -1;
 }
 
-
-// Destructor of our Emergency class
-// It is virtual in the header because we also have child classes
+// Destructor
 Emergency::~Emergency()
 {
 }
 
-
-// These functions are used to get the private data
+// Getter functions
 
 int Emergency::getId() const
 {
@@ -50,8 +47,7 @@ int Emergency::getAssignedUnitId() const
     return assignedUnitId;
 }
 
-
-// These functions are used to update some information
+// Setter functions
 
 void Emergency::setStatus(string newStatus)
 {
@@ -61,4 +57,15 @@ void Emergency::setStatus(string newStatus)
 void Emergency::setAssignedUnitId(int unitId)
 {
     assignedUnitId = unitId;
+}
+
+void Emergency::setSeverity(int newSeverity)
+{
+    severity = newSeverity;
+}
+
+// Comparing two emergencies by their severity
+bool Emergency::operator<(const Emergency& other) const
+{
+    return severity < other.severity;
 }
