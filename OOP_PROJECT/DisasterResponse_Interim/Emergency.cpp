@@ -2,27 +2,34 @@
 
 using namespace std;
 
-// Constructor
-Emergency::Emergency(int id, const string& location, int severity)
+Emergency::Emergency(const string& id,
+                     const string& location, int severity)
 {
     this->id = id;
     this->location = location;
     this->severity = severity;
 
     status = "PENDING";
-
-    // No unit is assigned initially
     assignedUnitId = -1;
 }
 
-// Destructor
 Emergency::~Emergency()
 {
 }
 
-// Getter functions
+// Adds zeros before the serial number
+string Emergency::generateId(string prefix, int number)
+{
+    if (number < 10)
+        return prefix + "00" + to_string(number);
 
-int Emergency::getId() const
+    if (number < 100)
+        return prefix + "0" + to_string(number);
+
+    return prefix + to_string(number);
+}
+
+string Emergency::getId() const
 {
     return id;
 }
@@ -47,11 +54,15 @@ int Emergency::getAssignedUnitId() const
     return assignedUnitId;
 }
 
-// Setter functions
-
 void Emergency::setStatus(string newStatus)
 {
     status = newStatus;
+}
+
+void Emergency::setSeverity(int newSeverity)
+{
+    if (newSeverity >= 1 && newSeverity <= 5)
+        severity = newSeverity;
 }
 
 void Emergency::setAssignedUnitId(int unitId)
@@ -59,13 +70,14 @@ void Emergency::setAssignedUnitId(int unitId)
     assignedUnitId = unitId;
 }
 
-void Emergency::setSeverity(int newSeverity)
+// Higher severity means higher priority
+int Emergency::getPriority() const
 {
-    severity = newSeverity;
+    return severity;
 }
 
-// Comparing two emergencies by their severity
+// Compare the priority of two emergencies
 bool Emergency::operator<(const Emergency& other) const
 {
-    return severity < other.severity;
+    return getPriority() < other.getPriority();
 }
