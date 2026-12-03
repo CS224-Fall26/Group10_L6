@@ -2,44 +2,42 @@
 #define EMERGENCY_HPP
 
 #include <string>
-
 using namespace std;
 
-// Parent class for all emergencies
 class Emergency
 {
 private:
-
-    int id;
+    string id;
     string location;
     int severity;
     string status;
     int assignedUnitId;
 
+protected:
+    // Creates an ID using prefix and serial number
+    static string generateId(string prefix, int number);
+
 public:
+    Emergency(const string& id,
+              const string& location, int severity);
 
-    // Constructor
-    Emergency(int id, const string& location, int severity);
-
-    // Virtual destructor
     virtual ~Emergency();
 
-    // Getters
-    int getId() const;
+    string getId() const;
     const string& getLocation() const;
     int getSeverity() const;
     string getStatus() const;
     int getAssignedUnitId() const;
 
-    // Setters
     void setStatus(string newStatus);
     void setSeverity(int newSeverity);
     void setAssignedUnitId(int unitId);
 
-    // Comparing emergencies according to severity
+    // Severity is our priority key
+    int getPriority() const;
+
     bool operator<(const Emergency& other) const;
 
-    // Pure virtual functions
     virtual string getType() const = 0;
     virtual void display() const = 0;
 };
