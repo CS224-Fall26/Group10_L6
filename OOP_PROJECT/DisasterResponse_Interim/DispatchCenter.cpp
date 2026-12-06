@@ -1,32 +1,33 @@
+
 #include "DispatchCenter.hpp"
 #include "Emergency.hpp"
 #include "FireEmergency.hpp"
 #include "FloodEmergency.hpp"
 #include "MedicalEmergency.hpp"
 #include "RescueUnit.hpp"
-
 #include <iostream>
 
 using namespace std;
 
-// Constructor1
+
+// Constructor
 DispatchCenter::DispatchCenter()
 {
     incidentCount = 0;
     unitCount = 0;
+    dispatchRecordCount = 0;
 
-    // Initially no emergencies
     for (int i = 0; i < 30; i++)
     {
         incidents[i] = nullptr;
     }
 
-    // Initially no rescue units
     for (int i = 0; i < 15; i++)
     {
         units[i] = nullptr;
     }
 }
+
 
 // Destructor
 DispatchCenter::~DispatchCenter()
@@ -43,34 +44,27 @@ DispatchCenter::~DispatchCenter()
 }
 
 
-// Report fire emergency
-
-bool DispatchCenter::reportFire(int id,
-                                const string& location,
+// Report Fire Emergency
+bool DispatchCenter::reportFire(const string& location,
                                 int severity,
                                 int peopleTrapped)
 {
-    // Checking storage
     if (incidentCount >= 30)
     {
         return false;
     }
 
-    // Checking entered information
-    if (id <= 0 || location.empty() || severity < 1 ||
+    if (location.empty() || severity < 1 ||
         severity > 5 || peopleTrapped < 0)
     {
         return false;
     }
 
-    // Checking duplicate ID
-    if (findIncident(id) != nullptr)
-    {
-        return false;
-    }
-
     incidents[incidentCount] = new FireEmergency(
-        id, location, severity, peopleTrapped);
+        location, severity, peopleTrapped);
+
+    cout << "Generated ID: "
+         << incidents[incidentCount]->getId() << endl;
 
     incidentCount++;
 
@@ -78,10 +72,8 @@ bool DispatchCenter::reportFire(int id,
 }
 
 
-// Report flood emergency
-
-bool DispatchCenter::reportFlood(int id,
-                                 const string& location,
+// Report Flood Emergency
+bool DispatchCenter::reportFlood(const string& location,
                                  int severity,
                                  int waterLevelCm)
 {
@@ -90,20 +82,17 @@ bool DispatchCenter::reportFlood(int id,
         return false;
     }
 
-    // Checking entered values
-    if (id <= 0 || location.empty() || severity < 1 ||
+    if (location.empty() || severity < 1 ||
         severity > 5 || waterLevelCm < 0)
     {
         return false;
     }
 
-    if (findIncident(id) != nullptr)
-    {
-        return false;
-    }
-
     incidents[incidentCount] = new FloodEmergency(
-        id, location, severity, waterLevelCm);
+        location, severity, waterLevelCm);
+
+    cout << "Generated ID: "
+         << incidents[incidentCount]->getId() << endl;
 
     incidentCount++;
 
@@ -111,32 +100,29 @@ bool DispatchCenter::reportFlood(int id,
 }
 
 
-// Fakhar: Report medical emergency
-
-bool DispatchCenter::reportMedical(int id,
-                                   const string& location,
+// Report Medical Emergency
+bool DispatchCenter::reportMedical(const string& location,
                                    int severity,
                                    int injured,
                                    int critical)
 {
-    // Checking storage and values
-    if (incidentCount >= 30 || id <= 0 ||
-        location.empty() || severity < 1 ||
+    if (incidentCount >= 30)
+    {
+        return false;
+    }
+
+    if (location.empty() || severity < 1 ||
         severity > 5 || injured < 0 ||
         critical < 0 || critical > injured)
     {
         return false;
     }
 
-    // Checking duplicate ID
-    if (findIncident(id) != nullptr)
-    {
-        return false;
-    }
-
-    // Creating medical emergency object
     incidents[incidentCount] = new MedicalEmergency(
-        id, location, severity, injured, critical);
+        location, severity, injured, critical);
+
+    cout << "Generated ID: "
+         << incidents[incidentCount]->getId() << endl;
 
     incidentCount++;
 
@@ -144,23 +130,19 @@ bool DispatchCenter::reportMedical(int id,
 }
 
 
-// Register rescue unit
-
+// Register Rescue Unit
 bool DispatchCenter::registerUnit(RescueUnit* unit)
 {
-    // Checking storage and pointer
     if (unit == nullptr || unitCount >= 15)
     {
         return false;
     }
 
-    // Checking ID and name
     if (unit->getId() <= 0 || unit->getName().empty())
     {
         return false;
     }
 
-    // Checking duplicate unit ID
     for (int i = 0; i < unitCount; i++)
     {
         if (units[i]->getId() == unit->getId())
@@ -177,9 +159,9 @@ bool DispatchCenter::registerUnit(RescueUnit* unit)
 }
 
 
-// Searching emergency by ID
-
-Emergency* DispatchCenter::findIncident(int id) const
+// Find Emergency by ID
+Emergency* DispatchCenter::findIncident(
+    const string& id) const
 {
     for (int i = 0; i < incidentCount; i++)
     {
@@ -193,17 +175,14 @@ Emergency* DispatchCenter::findIncident(int id) const
 }
 
 
-// Searching emergency by location
-// Function overloading
-
-Emergency* DispatchCenter::findIncident(
-    const string& location) const
+// Find Rescue Unit by ID
+RescueUnit* DispatchCenter::findUnit(int id) const
 {
-    for (int i = 0; i < incidentCount; i++)
+    for (int i = 0; i < unitCount; i++)
     {
-        if (incidents[i]->getLocation() == location)
+        if (units[i]->getId() == id)
         {
-            return incidents[i];
+            return units[i];
         }
     }
 
@@ -211,50 +190,81 @@ Emergency* DispatchCenter::findIncident(
 }
 
 
-// Manually dispatching rescue unit
-
-bool DispatchCenter::dispatch(int incidentId, int unitId)
+// Find Emergency by Location
+void DispatchCenter::findByLocation(
+    const string& location) const
 {
+    int matches = 0;
+
+    for (int i = 0; i < incidentCount; i++)
+    {
+        if (incidents[i]->getLocation() == location)
+        {
+            incidents[i]->display();
+
+            matches++;
+        }
+    }
+
+    if (matches == 0)
+    {
+        cout << "No emergencies found." << endl;
+    }
+}
+
+
+// Manual Dispatch
+bool DispatchCenter::dispatch(
+    const string& incidentId, int unitId)
+{
+    if (dispatchRecordCount >= 100)
+    {
+        return false;
+    }
+
     Emergency* incident = findIncident(incidentId);
 
-    // Checking if emergency exists
     if (incident == nullptr)
     {
         return false;
     }
 
-    // Only pending emergencies can be dispatched
     if (incident->getStatus() != "PENDING")
     {
         return false;
     }
 
-    // Finding rescue unit
     for (int i = 0; i < unitCount; i++)
     {
         if (units[i]->getId() == unitId)
         {
-            // Checking availability
             if (!units[i]->isAvailable())
             {
                 return false;
             }
 
-            // Checking if unit can handle emergency
             if (!units[i]->canHandle(*incident))
             {
                 return false;
             }
 
-            // Assigning rescue unit to emergency
+            // Assign unit ID to emergency
             incident->setAssignedUnitId(unitId);
 
+            // Change emergency status
             incident->setStatus("ASSIGNED");
 
-            // Making rescue unit busy
+            // Make rescue unit busy
             units[i]->setAvailability(false);
 
+            // Store emergency ID in rescue unit
             units[i]->setAssignedEmergencyId(incidentId);
+
+            // Create dispatch record
+            dispatchRecords[dispatchRecordCount] =
+                DispatchRecord(incidentId, unitId, "Assigned");
+
+            dispatchRecordCount++;
 
             return true;
         }
@@ -264,8 +274,7 @@ bool DispatchCenter::dispatch(int incidentId, int unitId)
 }
 
 
-// Display all emergencies
-
+// Display All Emergencies
 void DispatchCenter::viewEmergencies() const
 {
     if (incidentCount == 0)
@@ -281,8 +290,7 @@ void DispatchCenter::viewEmergencies() const
 }
 
 
-// Display all rescue units
-
+// Display All Rescue Units
 void DispatchCenter::viewUnits() const
 {
     if (unitCount == 0)
@@ -298,18 +306,22 @@ void DispatchCenter::viewUnits() const
 }
 
 
-// Update severity
-
-bool DispatchCenter::changeSeverity(int id, int severity)
+// Change Severity
+bool DispatchCenter::changeSeverity(
+    const string& id, int severity)
 {
     Emergency* incident = findIncident(id);
 
-    if (incident == nullptr || severity < 1 || severity > 5)
+    if (incident == nullptr)
     {
         return false;
     }
 
-    // Only pending emergencies can be updated
+    if (severity < 1 || severity > 5)
+    {
+        return false;
+    }
+
     if (incident->getStatus() != "PENDING")
     {
         return false;
@@ -321,8 +333,7 @@ bool DispatchCenter::changeSeverity(int id, int severity)
 }
 
 
-// Fakhar: Filter emergencies by severity
-
+// Filter Emergencies by Severity
 void DispatchCenter::filterBySeverity(int level) const
 {
     if (level < 1 || level > 5)
@@ -333,7 +344,6 @@ void DispatchCenter::filterBySeverity(int level) const
 
     int matches = 0;
 
-    // Checking all pending emergencies
     for (int i = 0; i < incidentCount; i++)
     {
         if (incidents[i]->getStatus() == "PENDING" &&
@@ -352,34 +362,40 @@ void DispatchCenter::filterBySeverity(int level) const
 }
 
 
-// Qusai: Resolve emergency
-
-bool DispatchCenter::resolve(int id)
+// Resolve Emergency
+bool DispatchCenter::resolve(const string& id)
 {
     Emergency* incident = findIncident(id);
 
-    // Checking if emergency exists and is assigned
-    if (incident == nullptr ||
-        incident->getStatus() != "ASSIGNED")
+    if (incident == nullptr)
     {
         return false;
     }
 
-    // Finding assigned rescue unit
+    if (incident->getStatus() != "ASSIGNED")
+    {
+        return false;
+    }
+
     for (int i = 0; i < unitCount; i++)
     {
-        if (units[i]->getId() == incident->getAssignedUnitId() &&
+        if (units[i]->getId() ==
+            incident->getAssignedUnitId() &&
             units[i]->getAssignedEmergencyId() == id)
         {
-            // Making rescue unit available again
+            // Make rescue unit available again
             units[i]->setAvailability(true);
 
-            units[i]->setAssignedEmergencyId(-1);
+            units[i]->setAssignedEmergencyId("");
 
-            // Removing assignment from emergency
+            // Remove assigned unit from emergency
             incident->setAssignedUnitId(-1);
 
+            // Mark emergency as resolved
             incident->setStatus("RESOLVED");
+
+            updateDispatchRecord(
+                id, units[i]->getId(), "Resolved");
 
             return true;
         }
@@ -389,5 +405,235 @@ bool DispatchCenter::resolve(int id)
 }
 
 
-// Qusai: Automatic priority dispatch
+// Compare Priority of Two Emergencies
+bool DispatchCenter::hasHigherPriority(
+    int firstIndex, int secondIndex) const
+{
+    // If both have the same severity,
+    // the earlier reported emergency gets priority.
 
+    if (incidents[firstIndex]->getSeverity() ==
+        incidents[secondIndex]->getSeverity())
+    {
+        return firstIndex < secondIndex;
+    }
+
+    // Uses overloaded < operator
+    return *incidents[secondIndex] <
+           *incidents[firstIndex];
+}
+
+
+// Insert Emergency into Priority Queue
+// SIMPLIFIED VERSION
+void DispatchCenter::enqueuePriority(
+    int priorityQueue[],
+    int& queueSize,
+    int incidentIndex) const
+{
+    priorityQueue[queueSize] = incidentIndex;
+
+    queueSize++;
+}
+
+
+// Remove Highest Priority Emergency
+// SIMPLIFIED VERSION
+int DispatchCenter::dequeuePriority(
+    int priorityQueue[],
+    int& queueSize) const
+{
+    // Initially assume the first element
+    // has the highest priority.
+
+    int highest = 0;
+
+    // Search for the highest priority emergency.
+    for (int i = 1; i < queueSize; i++)
+    {
+        if (hasHigherPriority(
+            priorityQueue[i],
+            priorityQueue[highest]))
+        {
+            highest = i;
+        }
+    }
+
+    // Store the emergency index before removing it.
+    int result = priorityQueue[highest];
+
+    // Shift remaining elements towards the left.
+    for (int i = highest; i < queueSize - 1; i++)
+    {
+        priorityQueue[i] = priorityQueue[i + 1];
+    }
+
+    // Reduce the number of elements.
+    queueSize--;
+
+    // Return the highest priority emergency index.
+    return result;
+}
+
+
+// Automatic Dispatch
+void DispatchCenter::autoDispatch()
+{
+    int priorityQueue[30];
+
+    int queueSize = 0;
+
+    int total = 0;
+
+    // Insert all pending emergencies.
+    for (int i = 0; i < incidentCount; i++)
+    {
+        if (incidents[i]->getStatus() == "PENDING")
+        {
+            enqueuePriority(priorityQueue, queueSize, i);
+        }
+    }
+
+    // Process emergencies until the queue is empty.
+    while (queueSize > 0)
+    {
+        // Get emergency with the highest priority.
+        int incidentIndex =
+            dequeuePriority(priorityQueue, queueSize);
+
+        // -1 means no suitable unit has been found.
+        int selectedUnit = -1;
+
+        // Search for an available compatible unit.
+        for (int j = 0; j < unitCount; j++)
+        {
+            if (units[j]->isAvailable() &&
+                units[j]->canHandle(*incidents[incidentIndex]))
+            {
+                selectedUnit = j;
+
+                break;
+            }
+        }
+
+        // Dispatch only if a suitable unit was found.
+        if (selectedUnit != -1)
+        {
+            string emergencyId =
+                incidents[incidentIndex]->getId();
+
+            int unitId =
+                units[selectedUnit]->getId();
+
+            if (dispatch(emergencyId, unitId))
+            {
+                cout << "Assigned " << emergencyId
+                     << " to unit " << unitId << endl;
+
+                total++;
+            }
+        }
+    }
+
+    cout << "Automatically dispatched: "
+         << total << endl;
+}
+
+
+// Update Dispatch Record
+void DispatchCenter::updateDispatchRecord(
+    const string& emergencyId,
+    int unitId,
+    const string& newStatus)
+{
+    for (int i = dispatchRecordCount - 1; i >= 0; i--)
+    {
+        if (dispatchRecords[i].getEmergencyId() == emergencyId &&
+            dispatchRecords[i].getUnitId() == unitId &&
+            dispatchRecords[i].getStatus() == "Assigned")
+        {
+            dispatchRecords[i].setStatus(newStatus);
+
+            return;
+        }
+    }
+}
+
+
+// View Emergency History
+void DispatchCenter::viewHistory() const
+{
+    emergencyHistory.display(incidents, incidentCount);
+}
+
+
+// View City Statistics
+void DispatchCenter::viewStatistics() const
+{
+    cityStatistics.display(
+        incidents, incidentCount, units, unitCount);
+}
+
+
+// Cancel Dispatch
+bool DispatchCenter::cancelDispatch(const string& id)
+{
+    Emergency* incident = findIncident(id);
+
+    if (incident == nullptr)
+    {
+        return false;
+    }
+
+    if (incident->getStatus() != "ASSIGNED")
+    {
+        return false;
+    }
+
+    for (int i = 0; i < unitCount; i++)
+    {
+        if (units[i]->getId() ==
+            incident->getAssignedUnitId() &&
+            units[i]->getAssignedEmergencyId() == id)
+        {
+            int unitId = units[i]->getId();
+
+            // Make rescue unit available.
+            units[i]->setAvailability(true);
+
+            units[i]->setAssignedEmergencyId("");
+
+            // Remove assigned unit.
+            incident->setAssignedUnitId(-1);
+
+            // Return emergency to pending.
+            incident->setStatus("PENDING");
+
+            updateDispatchRecord(
+                id, unitId, "Cancelled");
+
+            return true;
+        }
+    }
+
+    return false;
+}
+
+
+// Display Dispatch Records
+void DispatchCenter::viewDispatchRecords() const
+{
+    if (dispatchRecordCount == 0)
+    {
+        cout << "No dispatch records available." << endl;
+
+        return;
+    }
+
+    cout << "\n===== DISPATCH RECORDS =====" << endl;
+
+    for (int i = 0; i < dispatchRecordCount; i++)
+    {
+        dispatchRecords[i].display();
+    }
+}
