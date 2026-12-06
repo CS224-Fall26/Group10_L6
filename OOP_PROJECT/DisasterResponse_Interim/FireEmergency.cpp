@@ -3,7 +3,6 @@
 
 using namespace std;
 
-// Static counter for fire emergencies
 int FireEmergency::count = 0;
 
 FireEmergency::FireEmergency(const string& location,
@@ -30,15 +29,12 @@ void FireEmergency::display() const
     {
         cout << "Status: Pending" << endl;
     }
-
     else if (getStatus() == "ASSIGNED")
     {
         cout << "Status: Assigned" << endl;
-
         cout << "Assigned Unit ID: "
              << getAssignedUnitId() << endl;
     }
-
     else if (getStatus() == "RESOLVED")
     {
         cout << "Status: Resolved" << endl;
