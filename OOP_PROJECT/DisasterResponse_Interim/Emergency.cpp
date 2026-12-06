@@ -58,7 +58,7 @@ void Emergency::setSeverity(int newSeverity)
         severity = newSeverity;
 }
 
-// Higher severity means higher priority
+// Compare priorities
 bool Emergency::operator<(const Emergency& other) const
 {
     return getPriority() < other.getPriority();
