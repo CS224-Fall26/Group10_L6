@@ -11,7 +11,7 @@ using namespace std;
 
 int main()
 {
-    // Object to manage emergencies and rescue units
+    // Object to manage emergencies and rescue unitss
     DispatchCenter center;
 
     int choice = 0;
