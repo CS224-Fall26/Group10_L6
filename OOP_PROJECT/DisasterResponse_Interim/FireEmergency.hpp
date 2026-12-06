@@ -3,13 +3,13 @@
 
 #include "Emergency.hpp"
 
+using namespace std;
+
 class FireEmergency : public Emergency
 {
 private:
-    int peopleTrapped;
-
-    // Shared counter for all fire emergencies
     static int count;
+    int peopleTrapped;
 
 public:
     FireEmergency(const string& location,
