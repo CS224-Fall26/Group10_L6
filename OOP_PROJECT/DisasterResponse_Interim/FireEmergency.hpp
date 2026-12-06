@@ -1,7 +1,8 @@
 #ifndef FIRE_EMERGENCY_HPP
 #define FIRE_EMERGENCY_HPP
 
-#include "Emergency.hpp"
+#include "Emergency.hpp
+
 
 using namespace std;
 
