@@ -3,7 +3,7 @@
 
 using namespace std;
 
-// Calling parent constructor
+// Calling parent constructors
 MedicalEmergency::MedicalEmergency(int id,
                                    const string& location,
                                    int severity,
