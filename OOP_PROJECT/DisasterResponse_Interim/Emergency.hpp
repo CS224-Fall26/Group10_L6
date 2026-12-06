@@ -14,7 +14,6 @@ private:
     int assignedUnitId;
 
 protected:
-    // Creates an ID using prefix and serial number
     static string generateId(string prefix, int number);
 
 public:
@@ -23,6 +22,7 @@ public:
 
     virtual ~Emergency();
 
+    int getPriority() const;
     string getId() const;
     const string& getLocation() const;
     int getSeverity() const;
@@ -32,9 +32,6 @@ public:
     void setStatus(string newStatus);
     void setSeverity(int newSeverity);
     void setAssignedUnitId(int unitId);
-
-    // Severity is our priority key
-    int getPriority() const;
 
     bool operator<(const Emergency& other) const;
 
