@@ -1,32 +1,42 @@
-#include "FloodEmergency.hpp"
+#include "FireEmergency.hpp"
 #include <iostream>
 
 using namespace std;
 
-int FloodEmergency::count = 0;
+int FireEmergency::count = 0;
 
-FloodEmergency::FloodEmergency(const string& location,
-                               int severity, int waterLevelCm)
-    : Emergency(generateId("FL", ++count), location, severity)
+FireEmergency::FireEmergency(const string& location,
+                             int severity, int peopleTrapped)
+    : Emergency(generateId("FR", ++count), location, severity)
 {
-    this->waterLevelCm = waterLevelCm;
+    this->peopleTrapped = peopleTrapped;
 }
 
-string FloodEmergency::getType() const
+string FireEmergency::getType() const
 {
-    return "Flood";
+    return "Fire";
 }
 
-void FloodEmergency::display() const
+void FireEmergency::display() const
 {
-    cout << "\n[Flood] ID: " << getId() << endl;
+    cout << "[Fire] ID: " << getId() << endl;
     cout << "Location: " << getLocation() << endl;
     cout << "Severity: " << getSeverity() << endl;
     cout << "Priority: " << getPriority() << endl;
-    cout << "Water Level: " << waterLevelCm << " cm" << endl;
-    cout << "Status: " << getStatus() << endl;
+    cout << "People Trapped: " << peopleTrapped << endl;
 
-    if (getStatus() == "ASSIGNED")
+    if (getStatus() == "PENDING")
+    {
+        cout << "Status: Pending" << endl;
+    }
+    else if (getStatus() == "ASSIGNED")
+    {
+        cout << "Status: Assigned" << endl;
         cout << "Assigned Unit ID: "
              << getAssignedUnitId() << endl;
+    }
+    else if (getStatus() == "RESOLVED")
+    {
+        cout << "Status: Resolved" << endl;
+    }
 }
