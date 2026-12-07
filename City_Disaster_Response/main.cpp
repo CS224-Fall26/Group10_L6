@@ -11,7 +11,7 @@
 using namespace std;
 
 
-// Shows the fixed list of locations and returns the selected location.
+// Shows the fixed list of locations and returns the selected location..
 string selectLocation()
 {
     string locations[] = {
