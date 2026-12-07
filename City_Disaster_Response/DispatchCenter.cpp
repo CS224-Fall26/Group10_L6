@@ -10,7 +10,7 @@
 using namespace std;
 
 
-// Constructor
+// Constructorr
 DispatchCenter::DispatchCenter()
 {
     incidentCount = 0;
